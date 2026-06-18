@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>三亚 2 人集合方案</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --coral:#FF6B6B; --ocean:#4ECDC4; --sand:#FFE66D;
+    --night:#2C3E50; --soft-bg:#FFF5F5; --card-bg:#FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+          "Hiragino Sans GB", sans-serif; margin: 0; padding: 0;
+          background: var(--soft-bg); color: var(--night); line-height: 1.6; }
+  .hero { background: linear-gradient(135deg, var(--coral) 0%, #ee5a6f 30%,
+           var(--ocean) 100%); color: #fff; padding: 56px 20px 46px;
+           text-align: center; position: relative; }
+  .hero::before { content:''; position:absolute; bottom:-2px; left:0; right:0;
+           height:36px; background: var(--soft-bg); border-radius:50% 50% 0 0; }
+  .hero h1 { font-size: 2em; margin: 0 0 8px;
+           text-shadow: 0 2px 10px rgba(0,0,0,.2); }
+  .hero .subtitle { font-size: 1em; opacity: .92; }
+  .hero .dates { display:inline-block; background: rgba(255,255,255,.2);
+           backdrop-filter: blur(10px); padding: 8px 22px;
+           border-radius: 20px; margin-top: 14px; font-size:.95em; }
+  .container { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .section { background: var(--card-bg); border-radius: 16px; padding: 22px;
+           margin: 0 0 16px; box-shadow: 0 2px 14px rgba(0,0,0,.06); }
+  h1 { margin: 0; }
+  h2 { font-size: 1.2em; margin: 0 0 14px; }
+  .info-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+           margin: -20px 0 16px; position: relative; z-index: 2; }
+  .info-card { background: var(--card-bg); border-radius: 16px; padding: 18px;
+           text-align: center; box-shadow: 0 4px 18px rgba(0,0,0,.08); }
+  .info-card .icon { font-size: 1.8em; margin-bottom: 6px; }
+  .info-card .value { font-size: 1.2em; font-weight: 700; }
+  .info-card .label { font-size: .8em; color: #888; margin-top: 2px; }
+  .visa-badge { display:inline-flex; align-items:center; gap:6px;
+           background:#d4edda; color:#155724; padding:6px 14px;
+           border-radius:20px; font-size:.9em; font-weight:600; }
+  .tips { background:#fff9e6; border-radius:12px; padding:14px; }
+  .raw { background: var(--card-bg); padding: 0; border-radius: 6px;
+         overflow-x: auto; font-size: 14px; }
+  .raw h1, .raw h2, .raw h3 { margin-top: 24px; }
+  .raw h2 { font-size: 18px; border-bottom: 1px solid #eee;
+            padding-bottom: 4px; }
+  .raw table { border-collapse: collapse; width: 100%; margin: 12px 0;
+               font-size: 13px; }
+  .raw th, .raw td { border: 1px solid #e5e5e5; padding: 6px 10px;
+                     text-align: left; vertical-align: middle; }
+  .raw th { background: var(--ocean); color: #fff; font-weight: 600; }
+  .raw blockquote { border-left: 3px solid #fb7185; margin: 12px 0;
+                    padding: 4px 12px; background: #fff7ed; color: #555; }
+  .raw blockquote p { margin: 4px 0; }
+  .raw a { color: #c2410c; }
+  .raw code { background: #f0f0f0; padding: 2px 5px; border-radius: 3px;
+              font-size: 12px; }
+  .raw ul { padding-left: 20px; }
+  .raw img { vertical-align: middle; border-radius: 4px; }
+  a.feizhu-link { display: inline-block; padding: 2px 10px;
+                   background: #ff6e1c; color: #fff !important;
+                   border-radius: 4px; text-decoration: none;
+                   font-size: 12px; font-weight: 500; }
+  a.feizhu-link:hover { background: #e85c0a; }
+  /* v0.21: POI 照片图钉 marker + 常驻名称标签 (学 jeju-trip-v2) */
+  .thumb-marker { width: 50px; height: 56px; position: relative;
+       border: 3px solid #fb7185; border-radius: 8px; overflow: hidden;
+       background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+       transition: transform .2s; }
+  .thumb-marker:hover { transform: scale(1.15); z-index: 999 !important; }
+  .thumb-marker img { width: 100%; height: 100%; object-fit: cover;
+       display: block; }
+  .thumb-marker .thumb-label { position: absolute; bottom: 0; left: 0;
+       right: 0; text-align: center; font-size: 10px; font-weight: 700;
+       color: #fff; padding: 1px 0; background: rgba(251,113,133,.9); }
+  .thumb-marker.thumb-noimg .thumb-label { position: static;
+       line-height: 50px; height: 50px; font-size: 13px; }
+  .thumb-marker::after { content: ''; position: absolute; bottom: -8px;
+       left: 50%; margin-left: -6px; border-left: 6px solid transparent;
+       border-right: 6px solid transparent; border-top: 8px solid;
+       border-top-color: inherit; }
+  .poi-label { background: rgba(255,255,255,.92) !important;
+       border: 1px solid #ddd !important; border-radius: 4px !important;
+       padding: 2px 8px !important; font-size: 12px !important;
+       font-weight: 600 !important; color: #333 !important;
+       box-shadow: 0 1px 4px rgba(0,0,0,.15) !important; }
+  .poi-label::before { display: none !important; }
+  /* v0.22: 地图按天筛选图例 chip */
+  .leg-chip { display:inline-block; padding:3px 12px; color:#fff;
+       border-radius:12px; font-size:12px; font-weight:600; cursor:pointer;
+       user-select:none; margin:0 6px 6px 0; transition:opacity .2s, filter .2s;
+       box-shadow:0 1px 3px rgba(0,0,0,.18); }
+  .leg-chip:hover { filter:brightness(1.08); }
+  .leg-chip.leg-off { opacity:.4; text-decoration:line-through; }
+  /* v0.22: v2 风格每日行程 day-card */
+  .day-card { border-left:4px solid var(--coral); padding-left:16px;
+       margin-bottom:18px; }
+  .day-card h3 { font-size:1.05em; margin:0 0 10px; }
+  .activity { display:flex; gap:10px; padding:6px 0; align-items:flex-start; }
+  .activity .time-badge { padding:2px 8px; border-radius:6px; font-size:.78em;
+       font-weight:600; white-space:nowrap; min-width:46px; text-align:center; }
+  .activity .act-text { font-size:.95em; }
+  .activity .act-note { font-size:.8em; color:#999; margin-top:2px; }
+  /* leaflet popup 富内容 */
+  .leaflet-popup-content { margin: 0 !important; min-width: 220px; }
+  .leaflet-popup-content img.poi-pop-img { width:100%; height:120px;
+        object-fit:cover; border-radius:6px 6px 0 0; display:block; }
+  .leaflet-popup-content .poi-pop-body { padding: 8px 12px; }
+  .leaflet-popup-content .poi-pop-title { font-weight:600; font-size:14px;
+        margin-bottom:4px; }
+  .leaflet-popup-content .poi-pop-meta { color:#888; font-size:12px;
+        margin-bottom:6px; }
+  .leaflet-popup-content .poi-pop-desc { color:#444; font-size:12px;
+        line-height:1.4; margin-bottom:6px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+           gap: 12px; margin: 16px 0; }
+  .card { border: 1px solid #eee; border-radius: 8px; overflow: hidden;
+          background: #fff; transition: transform .15s; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+  .card a { text-decoration: none; color: inherit; display: block; }
+  .card img { width: 100%; height: 140px; object-fit: cover; display: block; }
+  .card-body { padding: 8px 12px; }
+  .card-title { font-weight: 600; font-size: 15px; }
+  .card-addr { color: #888; font-size: 12px; margin-top: 4px; }
+  .ticket { color: #c2410c; font-size: 12px; margin-top: 4px; }
+  /* POI 轮播 (scroll-snap + 按钮 + 圆点) */
+  .carousel-wrap { position: relative; margin: 16px 0; }
+  .carousel-track { display: flex; gap: 12px; overflow-x: auto;
+                    scroll-snap-type: x mandatory;
+                    scroll-behavior: smooth; padding-bottom: 8px;
+                    scrollbar-width: thin; }
+  .carousel-track::-webkit-scrollbar { height: 6px; }
+  .carousel-track::-webkit-scrollbar-thumb { background: #ddd;
+                                              border-radius: 3px; }
+  .carousel-slide { flex: 0 0 calc(100% - 24px); max-width: 560px;
+                    scroll-snap-align: start; border: 1px solid #eee;
+                    border-radius: 10px; overflow: hidden; background: #fff;
+                    display: flex; flex-direction: row;
+                    box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+  .carousel-slide img { width: 240px; height: 200px; object-fit: cover;
+                        flex-shrink: 0; }
+  .slide-body { padding: 14px 16px; flex: 1; display: flex;
+                flex-direction: column; min-width: 0; }
+  .slide-title { font-weight: 700; font-size: 16px; color: #222;
+                 margin-bottom: 6px; }
+  .card-addr, .ticket, .card-desc { font-size: 12px; line-height: 1.5;
+                                     margin-bottom: 4px; }
+  .card-addr { color: #888; }
+  .ticket { color: #c2410c; }
+  .card-desc { color: #555; flex: 1; overflow: hidden;
+               text-overflow: ellipsis; }
+  .slide-body .feizhu-link { align-self: flex-start; margin-top: auto; }
+  .carousel-btn { position: absolute; top: 50%; transform: translateY(-50%);
+                  width: 36px; height: 36px; border-radius: 50%;
+                  background: rgba(255,255,255,.95); border: 1px solid #ddd;
+                  font-size: 22px; cursor: pointer; z-index: 5;
+                  box-shadow: 0 2px 6px rgba(0,0,0,.15);
+                  color: #c2410c; line-height: 1; }
+  .carousel-btn:hover { background: #fff7ed; }
+  .carousel-btn.prev { left: -8px; }
+  .carousel-btn.next { right: -8px; }
+  .carousel-dots { text-align: center; margin: 4px 0 24px; }
+  .carousel-dots .dot { display: inline-block; width: 8px; height: 8px;
+                        border-radius: 50%; background: #ddd;
+                        margin: 0 4px; cursor: pointer;
+                        transition: all .2s; }
+  .carousel-dots .dot.active { background: #fb7185; width: 20px;
+                                border-radius: 4px; }
+  @media (max-width: 640px) {
+    .carousel-slide { flex-direction: column; }
+    .carousel-slide img { width: 100%; height: 180px; }
+  }
+  /* 动效 — 种草小红书风 */
+  .reveal { opacity: 0; transform: translateY(24px);
+            transition: opacity .7s cubic-bezier(.21,.61,.35,1),
+                        transform .7s cubic-bezier(.21,.61,.35,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  /* meta 数字大字带动效 */
+  .stat-grand { display: inline-block; font-size: 22px;
+                font-weight: 700; color: #c2410c;
+                transition: transform .3s; }
+  .stat-grand:hover { transform: scale(1.06); }
+  /* 时间轴 stagger */
+  .timeline-item { opacity: 0; transform: translateX(-18px);
+                   transition: opacity .5s ease, transform .5s ease; }
+  .timeline-item.visible { opacity: 1; transform: translateX(0); }
+  /* 卡片悬停轻微上浮 (轮播已有, 这里补一下其他卡片) */
+  h2 { position: relative; padding-left: 12px; }
+  h2::before { content: ''; position: absolute; left: 0; top: 6px;
+                bottom: 6px; width: 4px; border-radius: 2px;
+                background: linear-gradient(180deg, var(--coral), var(--ocean)); }
+  /* leaflet marker 入场: 只用 opacity + scale, 不动 transform
+     (leaflet 用 transform:translate3d() 定位, 不能覆盖) */
+  @keyframes marker-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .leaflet-marker-icon { animation: marker-fade-in .5s ease-out both; }
+  /* polyline 描边动画 (JS 触发) */
+  .leaflet-overlay-pane path { transition: stroke-dashoffset 1.5s ease-out; }
+  /* 进入 hero (顶部标题 + meta) 一次性入场 */
+  .hero-anim { animation: fade-up .8s cubic-bezier(.21,.61,.35,1) both; }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  footer { text-align: center; padding: 28px 20px;
+            color: #bbb; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="fx-layer fx-rise" aria-hidden="true"><span class="fx-p" style="left:0%;font-size:14px;animation-duration:9s;animation-delay:-0s;">🫧</span><span class="fx-p" style="left:61%;font-size:27px;animation-duration:11s;animation-delay:-7s;">🌊</span><span class="fx-p" style="left:22%;font-size:22px;animation-duration:13s;animation-delay:-1s;">🐚</span><span class="fx-p" style="left:83%;font-size:17px;animation-duration:15s;animation-delay:-8s;">☀</span><span class="fx-p" style="left:44%;font-size:30px;animation-duration:17s;animation-delay:-2s;">️</span><span class="fx-p" style="left:5%;font-size:25px;animation-duration:19s;animation-delay:-9s;">🏝</span><span class="fx-p" style="left:66%;font-size:20px;animation-duration:9s;animation-delay:-3s;">️</span><span class="fx-p" style="left:27%;font-size:15px;animation-duration:11s;animation-delay:-10s;">🌊</span><span class="fx-p" style="left:88%;font-size:28px;animation-duration:13s;animation-delay:-4s;">🫧</span><span class="fx-p" style="left:49%;font-size:23px;animation-duration:15s;animation-delay:-11s;">🐠</span><span class="fx-p" style="left:10%;font-size:18px;animation-duration:17s;animation-delay:-5s;">🫧</span><span class="fx-p" style="left:71%;font-size:31px;animation-duration:19s;animation-delay:-12s;">🌊</span><span class="fx-p" style="left:32%;font-size:26px;animation-duration:9s;animation-delay:-6s;">🐚</span><span class="fx-p" style="left:93%;font-size:21px;animation-duration:11s;animation-delay:-0s;">☀</span><span class="fx-p" style="left:54%;font-size:16px;animation-duration:13s;animation-delay:-7s;">️</span><span class="fx-p" style="left:15%;font-size:29px;animation-duration:15s;animation-delay:-1s;">🏝</span></div>
+<style>
+.fx-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;}
+.fx-p{position:absolute;top:110%;opacity:0;will-change:transform,opacity;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.08));}
+.hero,.container{position:relative;z-index:1;}
+.hero.hero-anim{background-size:180% 180%;
+  animation:fade-up .8s cubic-bezier(.21,.61,.35,1) both,
+            hero-shift 16s ease-in-out 1s infinite;}
+@keyframes hero-shift{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
+.fx-rise .fx-p{animation-name:fx-rise;animation-iteration-count:infinite;
+  animation-timing-function:linear;}
+@keyframes fx-rise{0%{transform:translateY(0) translateX(0) rotate(0);opacity:0;}
+  12%{opacity:.85;}88%{opacity:.85;}
+  100%{transform:translateY(-122vh) translateX(28px) rotate(40deg);opacity:0;}}
+.fx-fall .fx-p{top:-12%;animation-name:fx-fall;animation-iteration-count:infinite;
+  animation-timing-function:linear;}
+@keyframes fx-fall{0%{transform:translateY(0) rotate(0);opacity:0;}
+  12%{opacity:.8;}88%{opacity:.8;}
+  100%{transform:translateY(122vh) translateX(-32px) rotate(200deg);opacity:0;}}
+.fx-twinkle .fx-p{animation-name:fx-twinkle;animation-iteration-count:infinite;
+  animation-timing-function:ease-in-out;}
+@keyframes fx-twinkle{0%,100%{transform:scale(.55);opacity:.12;}
+  50%{transform:scale(1.2);opacity:.9;}}
+.carousel-dots .dot.active{background:#4ECDC4;}
+/* ===== seichi-journey 动效移植 (圣地巡礼) ===== */
+@keyframes junrei-page-flip{0%{opacity:0;transform:rotateX(-18deg) translateY(10px);}
+  58%{opacity:1;transform:rotateX(3deg) translateY(-1px);}
+  100%{opacity:1;transform:rotateX(0deg) translateY(0);}}
+@keyframes junrei-check-pop{0%{transform:scale(.74);}70%{transform:scale(1.12);}
+  100%{transform:scale(1);}}
+@keyframes junrei-drift{0%{transform:scale(1) translateY(0);}
+  100%{transform:scale(1.12) translateY(-2px);}}
+@keyframes junrei-toss{0%{opacity:0;
+  transform:translateY(-44px) rotate(var(--r,-6deg)) scale(.95);}
+  60%{opacity:1;}100%{opacity:1;transform:translateY(0) rotate(0) scale(1);}}
+.container{perspective:1200px;}
+.reveal.visible{animation:junrei-page-flip .7s cubic-bezier(.2,.86,.25,1) both;}
+.info-card{animation:junrei-check-pop .6s cubic-bezier(.2,.86,.25,1) both;}
+.info-card:nth-child(2){animation-delay:.09s;}
+.info-card:nth-child(3){animation-delay:.18s;}
+.info-card:nth-child(4){animation-delay:.27s;}
+.info-card .icon{display:inline-block;
+  animation:junrei-drift 3.4s ease-in-out infinite alternate;}
+.carousel-slide{animation:junrei-toss .7s cubic-bezier(.2,.86,.25,1) both;}
+.carousel-slide:nth-child(odd){--r:-6deg;}
+.carousel-slide:nth-child(even){--r:6deg;}
+.carousel-slide:nth-child(2){animation-delay:.1s;}
+.carousel-slide:nth-child(3){animation-delay:.2s;}
+@media (prefers-reduced-motion:reduce){
+  .fx-p{animation:none!important;opacity:.2;}
+  .hero.hero-anim{animation:fade-up .8s both;}
+  .reveal.visible,.info-card,.info-card .icon,.carousel-slide{animation:none!important;}
+}
+</style>
+<div class="hero hero-anim" style="background:linear-gradient(135deg,#FF6B6B 0%,#ee5a6f 28%,#4ECDC4 100%)">
+  <h1>🎒 三亚 2 人集合方案</h1>
+  <div class="subtitle">👥 2 人 · 1人北京, 1人武汉</div>
+  <div class="dates">📅 2026-07-04 → 2026-07-06　📍 三亚</div>
+</div>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// v0.21: 多源底图 (学 jeju-trip-v2): 高德(国内详)默认 + CartoDB/OSM(全球) 可切;
+// 高德瓦片报错自动回退 CartoDB (解决海外细节缺失). 海外坐标≈WGS-84, 切换后对齐.
+window.__fgtAddTiles = function(map, def) {
+  var amap = L.tileLayer('https://wprd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scl=1&style=7&x={x}&y={y}&z={z}',
+    { subdomains: ['1','2','3','4'], attribution: '© 高德地图', maxZoom: 18 });
+  var carto = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    { subdomains: 'abcd', attribution: '© CartoDB', maxZoom: 19 });
+  var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    { attribution: '© OpenStreetMap', maxZoom: 18 });
+  // 海外默认 CartoDB(全球详图, 坐标≈WGS对齐); 国内默认高德(GCJ 对齐)
+  var base = (def === 'carto') ? carto : amap;
+  base.addTo(map);
+  if (base === amap) amap.on('tileerror', function() {
+    if (!map.__fellback) { map.__fellback = 1; map.removeLayer(amap); carto.addTo(map); }
+  });
+  L.control.layers({ '高德·国内详图': amap, 'CartoDB·全球': carto, 'OSM·全球': osm },
+    null, { position: 'topright', collapsed: true }).addTo(map);
+};
+</script>
+<div class="container">
+<div class="info-cards"><div class="info-card"><div class="icon">📍</div><div class="value">三亚</div><div class="label">目的地</div></div><div class="info-card"><div class="icon">📅</div><div class="value">2 晚 3 天</div><div class="label">2026-07-04 → 2026-07-06</div></div><div class="info-card"><div class="icon">👥</div><div class="value">2 人</div><div class="label">1人北京, 1人武汉</div></div><div class="info-card"><div class="icon">💰</div><div class="value stat-grand" data-counter="3522">¥0</div><div class="label">总价 · 人均 ¥1761</div></div></div>
+
+<div class="section reveal">
+<h2>✈️ 飞行轨迹 (2 人 → 三亚)</h2>
+<div id="fmap" style="height:260px; border-radius:8px; margin:8px 0;
+     border:1px solid #eee;"></div>
+
+<script>
+  const fmap = L.map('fmap').setView([29.583433333333332, 113.40826666666665], 4);
+  window.__fgtAddTiles(fmap, 'amap');
+  L.polyline([[39.9042,116.4074],[18.2533,109.5119]],{color:'#3b82f6',weight:2,opacity:0.7,dashArray:'8 4'}).bindTooltip('阿哲: 北京 → 三亚').addTo(fmap); L.polyline([[30.5928,114.3055],[18.2533,109.5119]],{color:'#3b82f6',weight:2,opacity:0.7,dashArray:'8 4'}).bindTooltip('阿琳: 武汉 → 三亚').addTo(fmap);
+  L.marker([39.9042,116.4074],{icon:L.divIcon({html:'<div style=\"background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;white-space:nowrap;\">✈️ 阿哲(北京)</div>',className:'',iconSize:[80,20],iconAnchor:[40,10]})}).addTo(fmap); L.marker([30.5928,114.3055],{icon:L.divIcon({html:'<div style=\"background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;white-space:nowrap;\">✈️ 阿琳(武汉)</div>',className:'',iconSize:[80,20],iconAnchor:[40,10]})}).addTo(fmap);
+  L.marker([18.2533,109.5119],{icon:L.divIcon({html:'<div style=\"background:#fb7185;color:#fff;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2);\">📍 三亚</div>',className:'',iconSize:[100,24],iconAnchor:[50,12]})}).addTo(fmap);
+  fmap.fitBounds(L.latLngBounds([[18.2533,109.5119],[39.9042,116.4074],[30.5928,114.3055]]), {padding:[40,40]});
+</script></div><div class="section reveal">
+<h2>🌟 三亚 景点速览</h2>
+<div class="carousel-wrap">
+  <button class="carousel-btn prev" aria-label="上一张">‹</button>
+  <div class="carousel-track" id="poi-carousel">
+<div class="carousel-slide" data-idx="0">
+  <img src="https://img.alicdn.com/imgextra/i1/6000000000885/O1CN015xkxMl1IPNS7qaWYx_!!6000000000885-0-fliggyimage.jpg" alt="蜈支洲岛" loading="lazy">
+  <div class="slide-body">
+    <div class="slide-title">1. 蜈支洲岛</div>
+    <div class='card-addr'>📍 三亚市海棠区林旺蜈支洲岛</div><div class='card-desc'>蜈支洲岛坐落在三亚市北部的海棠湾内，是海南岛周围为数不多的有淡水资源和丰富植被的小岛，国家AAAAA级景区蜈支洲岛，又名“情人岛”，以得天独厚的潜水条件和海陆空…</div>
+    <a href="https://a.feizhu.com/2Buo68" target="_blank"
+       rel="noopener" class="feizhu-link">在飞猪查看 →</a>
+  </div>
+</div>
+<div class="carousel-slide" data-idx="1">
+  <img src="https://img.alicdn.com/tfscom/TB1lyRxfZbI8KJjy1zdSuve1VXa" alt="西岛" loading="lazy">
+  <div class="slide-body">
+    <div class="slide-title">2. 西岛</div>
+    <div class='card-addr'>📍 三亚市天涯区三亚湾路肖旗港码头</div><div class='ticket'>🎟️ 98元</div><div class='card-desc'>西岛，全称西瑁洲岛，坐落在三亚市西南8海里的三亚湾海域，是海南第二大岛。西岛门票98元。西岛与毗邻的东岛（东瑁洲岛）恰似在碧波中鼓浪而行的两只玳瑁，“波浮双玳”…</div>
+    <a href="https://a.feizhu.com/3BQWYI" target="_blank"
+       rel="noopener" class="feizhu-link">在飞猪查看 →</a>
+  </div>
+</div>
+<div class="carousel-slide" data-idx="2">
+  <img src="https://img.alicdn.com/tfscom/TB1rXcsDG61gK0jSZFlSutDKFXa" alt="天涯海角游览区" loading="lazy">
+  <div class="slide-body">
+    <div class="slide-title">3. 天涯海角游览区</div>
+    <div class='card-addr'>📍 三亚市天涯区天涯镇马岭山麓</div><div class='card-desc'>天涯海角位于三亚湾西端，这片海滩上耸立着许多形态各异的岩石，很多岩石上刻有古今名人留下的字。其中最有名的是分别刻有“天涯”和“海角”的两块巨石，一直被视为爱情的…</div>
+    <a href="https://a.feizhu.com/2gCDqF" target="_blank"
+       rel="noopener" class="feizhu-link">在飞猪查看 →</a>
+  </div>
+</div>
+<div class="carousel-slide" data-idx="3">
+  <img src="https://img.alicdn.com/tfscom/TB1sp_KF.Y1gK0jSZFCSuwwqXXa" alt="大东海旅游区" loading="lazy">
+  <div class="slide-body">
+    <div class="slide-title">4. 大东海旅游区</div>
+    <div class='card-addr'>📍 海南省三亚市吉阳区河东区街道榆亚大道(明月广场西南400米至大东海广场2.9公里海岸线)</div><div class='card-desc'>大东海三面环山，海岸线长2.9公里，一面大海，一排排翠绿椰林环抱沙滩，蓝天、碧海、青山、绿椰、白沙滩独特之美博得海内外游客的赞叹。关于大东海还有一个传说：在很久…</div>
+    <a href="https://a.feizhu.com/4GaOLF" target="_blank"
+       rel="noopener" class="feizhu-link">在飞猪查看 →</a>
+  </div>
+</div>
+<div class="carousel-slide" data-idx="4">
+  <img src="https://img.alicdn.com/tfscom/TB1_M85jnnI8KJjSszgSuw8ApXa" alt="亚龙湾沙滩" loading="lazy">
+  <div class="slide-body">
+    <div class="slide-title">5. 亚龙湾沙滩</div>
+    <div class='card-addr'>📍 海南省三亚市吉阳区吉阳镇吉阳镇天域度假酒店</div><div class='card-desc'>亚龙湾气候温和、风景如画，这里不仅有蓝蓝的天空、明媚温暖的阳光、清新湿润的空气、连绵起伏的青山、千姿百态的岩石、原始幽静的红树林、波平浪静的海湾、清澈透明的海水…</div>
+    <a href="https://a.feizhu.com/1QFj1H" target="_blank"
+       rel="noopener" class="feizhu-link">在飞猪查看 →</a>
+  </div>
+</div>
+<div class="carousel-slide" data-idx="5">
+  <img src="https://img.alicdn.com/imgextra/i1/6000000003083/O1CN01ohZVmE1Ye3sloi62o_!!6000000003083-0-fliggyimage.jpg" alt="亚龙湾国家旅游度假区" loading="lazy">
+  <div class="slide-body">
+    <div class="slide-title">6. 亚龙湾国家旅游度假区</div>
+    <div class='card-addr'>📍 三亚市亚龙湾国家旅游度假区</div><div class='ticket'>🎟️ ¥487</div><div class='card-desc'>亚龙湾国家旅游度假区的海水蔚蓝清澈，沙质洁白如玉，年平均海水温度22-25.1°C，终年可游泳。由于这里的水质从一开始就得到了较好的保护和维持，生态环境优良，从…</div>
+    <a href="https://a.feizhu.com/45go9f" target="_blank"
+       rel="noopener" class="feizhu-link">在飞猪查看 →</a>
+  </div>
+</div>
+<div class="carousel-slide" data-idx="6">
+  <img src="https://img.alicdn.com/tfscom/TB12nhGX8_85uJjSZPfSuwp0FXa" alt="百福湾" loading="lazy">
+  <div class="slide-body">
+    <div class="slide-title">7. 百福湾</div>
+    <div class='card-addr'>📍 海南省三亚市吉阳区太阳湾路8号</div><div class='ticket'>🎟️ ¥473.73</div><div class='card-desc'>百福湾是三亚的旅游景点，位于海南岛最南端的三亚市亚龙湾国家旅游度假区西南部，距离三亚市区大概21公里，西部接六道湾，东部倚太阳湾。亚龙湾潜水一般以百福湾为潜水中…</div>
+    <a href="https://a.feizhu.com/2ED3YE" target="_blank"
+       rel="noopener" class="feizhu-link">在飞猪查看 →</a>
+  </div>
+</div>
+<div class="carousel-slide" data-idx="7">
+  <img src="https://img.alicdn.com/imgextra/i3/O1CN01WMQXwi1EjkCfawVvJ_!!0-alitrip.jpg" alt="三亚凤凰岛" loading="lazy">
+  <div class="slide-body">
+    <div class="slide-title">8. 三亚凤凰岛</div>
+    <div class='card-addr'>📍 海南省三亚市天涯区河西区街道河西街道三亚湾路6号</div><div class='card-desc'>凤凰岛是在大海礁盘之中吹填出的人工岛，四面临海，由一座长394米、宽17米的跨海观光大桥与市区滨海大道光明路相连，距三亚市繁华商业主路解放路垂直距离小于1000…</div>
+    <a href="https://a.feizhu.com/1dqLYp" target="_blank"
+       rel="noopener" class="feizhu-link">在飞猪查看 →</a>
+  </div>
+</div>
+<div class="carousel-slide" data-idx="8">
+  <img src="https://img.alicdn.com/tfscom/TB19RC8Kq61gK0jSZFlSutDKFXa" alt="海棠湾" loading="lazy">
+  <div class="slide-body">
+    <div class="slide-title">9. 海棠湾</div>
+    <div class='card-addr'>📍 三亚市海棠区海棠南路</div><div class='card-desc'>海棠湾少了城市的喧嚣与繁闹，多了份原生态的美丽与安宁。这里特别适合就想静静地呆在酒店度个假的人群，站在这里的沙滩远眺，还能看到蜈支洲岛。
+海棠湾开发得比较晚，且…</div>
+    <a href="https://a.feizhu.com/2aYkH7" target="_blank"
+       rel="noopener" class="feizhu-link">在飞猪查看 →</a>
+  </div>
+</div>
+<div class="carousel-slide" data-idx="9">
+  <img src="https://img.alicdn.com/tfscom/TB1Exu2KuT2gK0jSZFvSutnFXXa" alt="三亚湾" loading="lazy">
+  <div class="slide-body">
+    <div class="slide-title">10. 三亚湾</div>
+    <div class='card-addr'>📍 海南省三亚市天涯区三亚湾路</div><div class='card-desc'>三亚湾是一片绵延22公里的海滩。虽然这里的沙质没有亚龙湾好，但这一带的住宿价位要比亚龙湾便宜很多，而且这里到市区交通方便，餐饮也很方便。同时，三亚湾也是欣赏日落…</div>
+    <a href="https://a.feizhu.com/2fLYi9" target="_blank"
+       rel="noopener" class="feizhu-link">在飞猪查看 →</a>
+  </div>
+</div></div>
+  <button class="carousel-btn next" aria-label="下一张">›</button>
+</div>
+<div class="carousel-dots" id="poi-dots"><span class="dot" data-idx="0"></span><span class="dot" data-idx="1"></span><span class="dot" data-idx="2"></span><span class="dot" data-idx="3"></span><span class="dot" data-idx="4"></span><span class="dot" data-idx="5"></span><span class="dot" data-idx="6"></span><span class="dot" data-idx="7"></span><span class="dot" data-idx="8"></span><span class="dot" data-idx="9"></span></div>
+<script>
+(function() {
+  const track = document.getElementById('poi-carousel');
+  const dots = document.querySelectorAll('#poi-dots .dot');
+  const prev = document.querySelector('.carousel-btn.prev');
+  const next = document.querySelector('.carousel-btn.next');
+  if (!track) return;
+  let cur = 0;
+  const slides = track.children;
+  const n = slides.length;
+  function goto(i, smooth=true) {
+    cur = (i + n) % n;
+    // 用 scrollLeft 替代 scrollIntoView (后者会拽整个页面竖向滚动)
+    track.scrollTo({
+      left: slides[cur].offsetLeft - track.offsetLeft,
+      behavior: smooth ? 'smooth' : 'auto'
+    });
+    dots.forEach((d, idx) => d.classList.toggle('active', idx === cur));
+  }
+  prev.addEventListener('click', () => goto(cur - 1));
+  next.addEventListener('click', () => goto(cur + 1));
+  dots.forEach(d => d.addEventListener('click', e => {
+    goto(parseInt(e.target.dataset.idx));
+  }));
+  // 自动播放 (5s/张, hover 暂停)
+  let timer = setInterval(() => goto(cur + 1), 5000);
+  track.addEventListener('mouseenter', () => clearInterval(timer));
+  track.addEventListener('mouseleave', () => {
+    timer = setInterval(() => goto(cur + 1), 5000);
+  });
+  // scroll 同步 dots
+  track.addEventListener('scroll', () => {
+    const w = slides[0].offsetWidth;
+    const idx = Math.round(track.scrollLeft / w);
+    if (idx !== cur) {
+      cur = idx;
+      dots.forEach((d, i) => d.classList.toggle('active', i === cur));
+    }
+  });
+  goto(0, false);
+})();
+</script></div><div class="section reveal">
+<h2>🗺️ 三亚 行程地图</h2>
+<div style="margin:8px 0;"><span class="leg-chip leg-all" onclick="__toggleAllDays(this)" style="background:#475569;">全部</span><span class="leg-chip" data-day="1" onclick="__toggleDay('1', this)" style="background:#fb7185;">Day 1</span><span class="leg-chip" data-day="2" onclick="__toggleDay('2', this)" style="background:#3b82f6;">Day 2</span><span class="leg-chip" data-day="3" onclick="__toggleDay('3', this)" style="background:#10b981;">Day 3</span><span class="leg-chip" data-day="free" onclick="__toggleDay('free', this)" style="background:#9ca3af;">自由活动</span></div>
+<div id="map" style="height:460px; border-radius:8px; margin:8px 0 16px;
+     border:1px solid #eee;"></div>
+<script>
+  const map = L.map('map').setView([18.25687, 109.5554079], 10);
+  window.__fgtAddTiles(map, 'amap');
+  // v0.22: 分天图层组 + 按天筛选
+  const __dg = {};
+  function __grp(k) {
+    if (!__dg[k]) { __dg[k] = L.layerGroup().addTo(map); }
+    return __dg[k];
+  }
+  window.__toggleDay = function(k, el) {
+    const g = __dg[k]; if (!g) return;
+    if (map.hasLayer(g)) { map.removeLayer(g); el.classList.add('leg-off'); }
+    else { map.addLayer(g); el.classList.remove('leg-off'); }
+    const chips = el.parentNode.querySelectorAll('.leg-chip:not(.leg-all)');
+    const anyOff = [...chips].some(c => c.classList.contains('leg-off'));
+    const allChip = el.parentNode.querySelector('.leg-all');
+    if (allChip) allChip.classList.toggle('leg-off', anyOff);
+  };
+  window.__toggleAllDays = function(el) {
+    const show = el.classList.contains('leg-off');
+    el.classList.toggle('leg-off', !show);
+    el.parentNode.querySelectorAll('.leg-chip:not(.leg-all)').forEach(c => {
+      const k = c.getAttribute('data-day'); const g = __dg[k]; if (!g) return;
+      if (show) { map.addLayer(g); c.classList.remove('leg-off'); }
+      else { map.removeLayer(g); c.classList.add('leg-off'); }
+    });
+  };
+  L.polyline([[18.310401,109.766266],[18.236616,109.373879],[18.294961,109.348173],[18.220819,109.522302]],{color:'#bbb',weight:1.5,opacity:0.4,dashArray:'4 6'}).bindTooltip('整体游览顺序 (D1→D2→...→D3)').addTo(map); L.marker([18.310401,109.766266],{icon:L.divIcon({html:"<div class=\"thumb-marker\" style=\"border-color:#fb7185\"><img src=\"https://img.alicdn.com/imgextra/i1/6000000000885/O1CN015xkxMl1IPNS7qaWYx_!!6000000000885-0-fliggyimage.jpg\" alt=\"\"><span class=\"thumb-label\" style=\"background:#fb7185\">D1.1</span></div>",className:'',iconSize:[52,58],iconAnchor:[26,58]})}).addTo(__grp(1)).bindPopup("<img class=\"poi-pop-img\" src=\"https://img.alicdn.com/imgextra/i1/6000000000885/O1CN015xkxMl1IPNS7qaWYx_!!6000000000885-0-fliggyimage.jpg\" alt=\"蜈支洲岛\"><div class=\"poi-pop-body\"><div class=\"poi-pop-title\">D1.1 · 蜈支洲岛</div><div class=\"poi-pop-meta\">📍 三亚市海棠区林旺蜈支洲岛</div><div class=\"poi-pop-desc\">蜈支洲岛坐落在三亚市北部的海棠湾内，是海南岛周围为数不多的有淡水资源和丰富植被的小岛，国家AAAAA级景区蜈支洲岛，又名“情人岛”，以得天独厚的潜水条件和海陆空立体化玩海方式深受游客青睐，是海南著名旅游目的地。这里水清沙白、碧波绿岸，海岸线蜿蜒绵长，海水最高能见度达27米，海洋中珊瑚、马鲛鱼、石斑鱼、海胆、海参、对虾、夜光螺及五颜六色的热带鱼一起构成了堪称中国优质潜水胜地！</div><a href=\"https://a.feizhu.com/2Buo68\" target=\"_blank\" rel=\"noopener\" class=\"feizhu-link\" onclick=\"event.stopPropagation();window.open('https://a.feizhu.com/2Buo68','_blank');return false;\">在飞猪查看 →</a></div>",{maxWidth:260}).bindTooltip("蜈支洲岛",{permanent:true,direction:'right',offset:[26,-12],className:'poi-label'}); L.marker([18.236616,109.373879],{icon:L.divIcon({html:"<div class=\"thumb-marker\" style=\"border-color:#3b82f6\"><img src=\"https://img.alicdn.com/tfscom/TB1lyRxfZbI8KJjy1zdSuve1VXa\" alt=\"\"><span class=\"thumb-label\" style=\"background:#3b82f6\">D2.1</span></div>",className:'',iconSize:[52,58],iconAnchor:[26,58]})}).addTo(__grp(2)).bindPopup("<img class=\"poi-pop-img\" src=\"https://img.alicdn.com/tfscom/TB1lyRxfZbI8KJjy1zdSuve1VXa\" alt=\"西岛\"><div class=\"poi-pop-body\"><div class=\"poi-pop-title\">D2.1 · 西岛</div><div class=\"poi-pop-meta\">📍 三亚市天涯区三亚湾路肖旗港码头</div><div class=\"poi-pop-meta\">🎟️ 98元</div><div class=\"poi-pop-desc\">西岛，全称西瑁洲岛，坐落在三亚市西南8海里的三亚湾海域，是海南第二大岛。西岛门票98元。西岛与毗邻的东岛（东瑁洲岛）恰似在碧波中鼓浪而行的两只玳瑁，“波浮双玳”自古便是三亚的一道胜境。西岛海洋文化旅游区由西岛海上游乐世界和牛王岭游览区两大版块组成。</div><a href=\"https://a.feizhu.com/3BQWYI\" target=\"_blank\" rel=\"noopener\" class=\"feizhu-link\" onclick=\"event.stopPropagation();window.open('https://a.feizhu.com/3BQWYI','_blank');return false;\">在飞猪查看 →</a></div>",{maxWidth:260}).bindTooltip("西岛",{permanent:true,direction:'right',offset:[26,-12],className:'poi-label'}); L.marker([18.294961,109.348173],{icon:L.divIcon({html:"<div class=\"thumb-marker\" style=\"border-color:#3b82f6\"><img src=\"https://img.alicdn.com/tfscom/TB1rXcsDG61gK0jSZFlSutDKFXa\" alt=\"\"><span class=\"thumb-label\" style=\"background:#3b82f6\">D2.2</span></div>",className:'',iconSize:[52,58],iconAnchor:[26,58]})}).addTo(__grp(2)).bindPopup("<img class=\"poi-pop-img\" src=\"https://img.alicdn.com/tfscom/TB1rXcsDG61gK0jSZFlSutDKFXa\" alt=\"天涯海角游览区\"><div class=\"poi-pop-body\"><div class=\"poi-pop-title\">D2.2 · 天涯海角游览区</div><div class=\"poi-pop-meta\">📍 三亚市天涯区天涯镇马岭山麓</div><div class=\"poi-pop-desc\">天涯海角位于三亚湾西端，这片海滩上耸立着许多形态各异的岩石，很多岩石上刻有古今名人留下的字。其中最有名的是分别刻有“天涯”和“海角”的两块巨石，一直被视为爱情的象征而成为三亚的标志性景观之一。 当地官员程哲于命人在此镌刻了“天涯”二字，后又有文人在另一块巨石上题刻“海角”二字，从此就有了这个景点。</div><a href=\"https://a.feizhu.com/2gCDqF\" target=\"_blank\" rel=\"noopener\" class=\"feizhu-link\" onclick=\"event.stopPropagation();window.open('https://a.feizhu.com/2gCDqF','_blank');return false;\">在飞猪查看 →</a></div>",{maxWidth:260}).bindTooltip("天涯海角游览区",{permanent:true,direction:'right',offset:[26,-12],className:'poi-label'}); L.polyline([[18.236616,109.373879],[18.294961,109.348173]],{color:'#3b82f6',weight:3,opacity:0.75,lineCap:'round',lineJoin:'round'}).addTo(__grp(2)).bindTooltip('Day2 路线'); L.marker([18.220819,109.522302],{icon:L.divIcon({html:"<div class=\"thumb-marker\" style=\"border-color:#10b981\"><img src=\"https://img.alicdn.com/tfscom/TB1sp_KF.Y1gK0jSZFCSuwwqXXa\" alt=\"\"><span class=\"thumb-label\" style=\"background:#10b981\">D3.1</span></div>",className:'',iconSize:[52,58],iconAnchor:[26,58]})}).addTo(__grp(3)).bindPopup("<img class=\"poi-pop-img\" src=\"https://img.alicdn.com/tfscom/TB1sp_KF.Y1gK0jSZFCSuwwqXXa\" alt=\"大东海旅游区\"><div class=\"poi-pop-body\"><div class=\"poi-pop-title\">D3.1 · 大东海旅游区</div><div class=\"poi-pop-meta\">📍 海南省三亚市吉阳区河东区街道榆亚大道(明月广场西南400米至大东海广场2.9公里海岸线)</div><div class=\"poi-pop-desc\">大东海三面环山，海岸线长2.9公里，一面大海，一排排翠绿椰林环抱沙滩，蓝天、碧海、青山、绿椰、白沙滩独特之美博得海内外游客的赞叹。关于大东海还有一个传说：在很久以前，大东海是三亚落笔峰落笔洞中黑龙戏水的地方。相传黑龙看中了大东海的晴空丽日、碧波万顷、风平浪静，央求南海龙王将大东海借其于戏水解闷，南海龙王同意了。谁知黑龙一来便带来台风，弄得大东海浪高流急，影响人们打渔和生活，于是，南海龙王只准黑龙偶</div><a href=\"https://a.feizhu.com/4GaOLF\" target=\"_blank\" rel=\"noopener\" class=\"feizhu-link\" onclick=\"event.stopPropagation();window.open('https://a.feizhu.com/4GaOLF','_blank');return false;\">在飞猪查看 →</a></div>",{maxWidth:260}).bindTooltip("大东海旅游区",{permanent:true,direction:'right',offset:[26,-12],className:'poi-label'}); L.marker([18.229188,109.646004],{icon:L.divIcon({html:"<div class=\"thumb-marker\" style=\"border-color:#9ca3af\"><img src=\"https://img.alicdn.com/tfscom/TB1_M85jnnI8KJjSszgSuw8ApXa\" alt=\"\"><span class=\"thumb-label\" style=\"background:#9ca3af\">自由</span></div>",className:'',iconSize:[52,58],iconAnchor:[26,58]})}).addTo(__grp('free')).bindPopup("<img class=\"poi-pop-img\" src=\"https://img.alicdn.com/tfscom/TB1_M85jnnI8KJjSszgSuw8ApXa\" alt=\"亚龙湾沙滩\"><div class=\"poi-pop-body\"><div class=\"poi-pop-title\">自由活动 · 亚龙湾沙滩</div><div class=\"poi-pop-meta\">📍 海南省三亚市吉阳区吉阳镇吉阳镇天域度假酒店</div><div class=\"poi-pop-desc\">亚龙湾气候温和、风景如画，这里不仅有蓝蓝的天空、明媚温暖的阳光、清新湿润的空气、连绵起伏的青山、千姿百态的岩石、原始幽静的红树林、波平浪静的海湾、清澈透明的海水，洁白细腻的沙滩以及五彩缤纷的海底景观等，而且八公里长的海岸线上椰影婆裟，生长着众多奇花异草和原始热带植被，各具特色的度假酒店错落有致的分布于此，又恰似一颗颗璀璨的明珠，把亚龙湾装扮的风情万种、光彩照人。</div><a href=\"https://a.feizhu.com/1QFj1H\" target=\"_blank\" rel=\"noopener\" class=\"feizhu-link\" onclick=\"event.stopPropagation();window.open('https://a.feizhu.com/1QFj1H','_blank');return false;\">在飞猪查看 →</a></div>",{maxWidth:260}).bindTooltip("亚龙湾沙滩",{permanent:true,direction:'right',offset:[26,-12],className:'poi-label'}); L.marker([18.235592,109.649872],{icon:L.divIcon({html:"<div class=\"thumb-marker\" style=\"border-color:#9ca3af\"><img src=\"https://img.alicdn.com/imgextra/i1/6000000003083/O1CN01ohZVmE1Ye3sloi62o_!!6000000003083-0-fliggyimage.jpg\" alt=\"\"><span class=\"thumb-label\" style=\"background:#9ca3af\">自由</span></div>",className:'',iconSize:[52,58],iconAnchor:[26,58]})}).addTo(__grp('free')).bindPopup("<img class=\"poi-pop-img\" src=\"https://img.alicdn.com/imgextra/i1/6000000003083/O1CN01ohZVmE1Ye3sloi62o_!!6000000003083-0-fliggyimage.jpg\" alt=\"亚龙湾国家旅游度假区\"><div class=\"poi-pop-body\"><div class=\"poi-pop-title\">自由活动 · 亚龙湾国家旅游度假区</div><div class=\"poi-pop-meta\">📍 三亚市亚龙湾国家旅游度假区</div><div class=\"poi-pop-meta\">🎟️ ¥487</div><div class=\"poi-pop-desc\">亚龙湾国家旅游度假区的海水蔚蓝清澈，沙质洁白如玉，年平均海水温度22-25.1°C，终年可游泳。由于这里的水质从一开始就得到了较好的保护和维持，生态环境优良，从而被《国家地理》杂志评为国内八大海湾之一。\n亚龙湾国家旅游度假区海岸附近各类别墅、度假村云集，众多知名酒店可供挑选，比如万豪、希尔顿、喜来登、丽思卡尔顿等。此外，亚龙湾国家旅游度假区还建有海上运动中心、高尔夫球场、游艇俱乐部、spa会所等配</div><a href=\"https://a.feizhu.com/45go9f\" target=\"_blank\" rel=\"noopener\" class=\"feizhu-link\" onclick=\"event.stopPropagation();window.open('https://a.feizhu.com/45go9f','_blank');return false;\">在飞猪查看 →</a></div>",{maxWidth:260}).bindTooltip("亚龙湾国家旅游度假区",{permanent:true,direction:'right',offset:[26,-12],className:'poi-label'}); L.marker([18.18964,109.6105],{icon:L.divIcon({html:"<div class=\"thumb-marker\" style=\"border-color:#9ca3af\"><img src=\"https://img.alicdn.com/tfscom/TB12nhGX8_85uJjSZPfSuwp0FXa\" alt=\"\"><span class=\"thumb-label\" style=\"background:#9ca3af\">自由</span></div>",className:'',iconSize:[52,58],iconAnchor:[26,58]})}).addTo(__grp('free')).bindPopup("<img class=\"poi-pop-img\" src=\"https://img.alicdn.com/tfscom/TB12nhGX8_85uJjSZPfSuwp0FXa\" alt=\"百福湾\"><div class=\"poi-pop-body\"><div class=\"poi-pop-title\">自由活动 · 百福湾</div><div class=\"poi-pop-meta\">📍 海南省三亚市吉阳区太阳湾路8号</div><div class=\"poi-pop-meta\">🎟️ ¥473.73</div><div class=\"poi-pop-desc\">百福湾是三亚的旅游景点，位于海南岛最南端的三亚市亚龙湾国家旅游度假区西南部，距离三亚市区大概21公里，西部接六道湾，东部倚太阳湾。亚龙湾潜水一般以百福湾为潜水中心，东州岛是第二潜点。\n海湾呈U字形，年均水温26.4摄氏度，年均气温28摄氏度。湾内水面平静，海水清澈见底，站在沙滩上已经能隐隐约约的看到海底的珊瑚礁了。湾内海沙细软，洁白如银，海岸奇峰林立，怪石嶙峋。百福湾三面环山，一面向海，湾里的珊瑚</div><a href=\"https://a.feizhu.com/2ED3YE\" target=\"_blank\" rel=\"noopener\" class=\"feizhu-link\" onclick=\"event.stopPropagation();window.open('https://a.feizhu.com/2ED3YE','_blank');return false;\">在飞猪查看 →</a></div>",{maxWidth:260}).bindTooltip("百福湾",{permanent:true,direction:'right',offset:[26,-12],className:'poi-label'}); L.marker([18.240317,109.493908],{icon:L.divIcon({html:"<div class=\"thumb-marker\" style=\"border-color:#9ca3af\"><img src=\"https://img.alicdn.com/imgextra/i3/O1CN01WMQXwi1EjkCfawVvJ_!!0-alitrip.jpg\" alt=\"\"><span class=\"thumb-label\" style=\"background:#9ca3af\">自由</span></div>",className:'',iconSize:[52,58],iconAnchor:[26,58]})}).addTo(__grp('free')).bindPopup("<img class=\"poi-pop-img\" src=\"https://img.alicdn.com/imgextra/i3/O1CN01WMQXwi1EjkCfawVvJ_!!0-alitrip.jpg\" alt=\"三亚凤凰岛\"><div class=\"poi-pop-body\"><div class=\"poi-pop-title\">自由活动 · 三亚凤凰岛</div><div class=\"poi-pop-meta\">📍 海南省三亚市天涯区河西区街道河西街道三亚湾路6号</div><div class=\"poi-pop-desc\">凤凰岛是在大海礁盘之中吹填出的人工岛，四面临海，由一座长394米、宽17米的跨海观光大桥与市区滨海大道光明路相连，距三亚市繁华商业主路解放路垂直距离小于1000米，具备海上娱乐、水上运动和全季候度假旅游的条件。 凤凰岛主要包括七大项目，即五栋超星级酒店（包含酒店及国际会议中心）、国际养生度假中心（即五栋产权式酒店）、商务会所（别墅型产权式酒店）、海上风情商业街、国际游艇会、奥运主题公园和凤凰岛国际</div><a href=\"https://a.feizhu.com/1dqLYp\" target=\"_blank\" rel=\"noopener\" class=\"feizhu-link\" onclick=\"event.stopPropagation();window.open('https://a.feizhu.com/1dqLYp','_blank');return false;\">在飞猪查看 →</a></div>",{maxWidth:260}).bindTooltip("三亚凤凰岛",{permanent:true,direction:'right',offset:[26,-12],className:'poi-label'}); L.marker([18.323855,109.707151],{icon:L.divIcon({html:"<div class=\"thumb-marker\" style=\"border-color:#9ca3af\"><img src=\"https://img.alicdn.com/tfscom/TB19RC8Kq61gK0jSZFlSutDKFXa\" alt=\"\"><span class=\"thumb-label\" style=\"background:#9ca3af\">自由</span></div>",className:'',iconSize:[52,58],iconAnchor:[26,58]})}).addTo(__grp('free')).bindPopup("<img class=\"poi-pop-img\" src=\"https://img.alicdn.com/tfscom/TB19RC8Kq61gK0jSZFlSutDKFXa\" alt=\"海棠湾\"><div class=\"poi-pop-body\"><div class=\"poi-pop-title\">自由活动 · 海棠湾</div><div class=\"poi-pop-meta\">📍 三亚市海棠区海棠南路</div><div class=\"poi-pop-desc\">海棠湾少了城市的喧嚣与繁闹，多了份原生态的美丽与安宁。这里特别适合就想静静地呆在酒店度个假的人群，站在这里的沙滩远眺，还能看到蜈支洲岛。\n海棠湾开发得比较晚，且离三亚市区较远，所以与亚龙湾国家旅游度假区、大东海相比，这里相对去的人比较少。\n沙滩上的国际连锁的高端酒店品牌不计其数，包括万达希尔顿逸林、万丽、喜来登等，且酒店设施都比较新。\n三亚国际免税城也坐落于海棠湾，来此度假的同时还能享受境内免税购</div><a href=\"https://a.feizhu.com/2aYkH7\" target=\"_blank\" rel=\"noopener\" class=\"feizhu-link\" onclick=\"event.stopPropagation();window.open('https://a.feizhu.com/2aYkH7','_blank');return false;\">在飞猪查看 →</a></div>",{maxWidth:260}).bindTooltip("海棠湾",{permanent:true,direction:'right',offset:[26,-12],className:'poi-label'}); L.marker([18.287311,109.436024],{icon:L.divIcon({html:"<div class=\"thumb-marker\" style=\"border-color:#9ca3af\"><img src=\"https://img.alicdn.com/tfscom/TB1Exu2KuT2gK0jSZFvSutnFXXa\" alt=\"\"><span class=\"thumb-label\" style=\"background:#9ca3af\">自由</span></div>",className:'',iconSize:[52,58],iconAnchor:[26,58]})}).addTo(__grp('free')).bindPopup("<img class=\"poi-pop-img\" src=\"https://img.alicdn.com/tfscom/TB1Exu2KuT2gK0jSZFvSutnFXXa\" alt=\"三亚湾\"><div class=\"poi-pop-body\"><div class=\"poi-pop-title\">自由活动 · 三亚湾</div><div class=\"poi-pop-meta\">📍 海南省三亚市天涯区三亚湾路</div><div class=\"poi-pop-desc\">三亚湾是一片绵延22公里的海滩。虽然这里的沙质没有亚龙湾好，但这一带的住宿价位要比亚龙湾便宜很多，而且这里到市区交通方便，餐饮也很方便。同时，三亚湾也是欣赏日落的好地方。\n三亚湾的椰树林由东向西延伸，椰梦长廊就是在这里的有名景点。三亚的三大海湾中，三亚湾开家庭旅馆的小区较多，设施不错且价位便宜，可以按照个人的需求选择。如果要好点的酒店，三亚湾也有三亚悦澜湾君澜度假酒店等住处。\n晚上的三亚湾非常热闹</div><a href=\"https://a.feizhu.com/2fLYi9\" target=\"_blank\" rel=\"noopener\" class=\"feizhu-link\" onclick=\"event.stopPropagation();window.open('https://a.feizhu.com/2fLYi9','_blank');return false;\">在飞猪查看 →</a></div>",{maxWidth:260}).bindTooltip("三亚湾",{permanent:true,direction:'right',offset:[26,-12],className:'poi-label'});
+  map.fitBounds(L.latLngBounds([[18.310401,109.766266],[18.236616,109.373879],[18.294961,109.348173],[18.220819,109.522302],[18.229188,109.646004],[18.235592,109.649872],[18.18964,109.6105],[18.240317,109.493908],[18.323855,109.707151],[18.287311,109.436024]]), {padding:[40,40]});
+</script></div><div class="section reveal"><h2>📅 每日行程</h2><div class="day-card" style="border-color:#fb7185;"><h3>🌸 Day 1</h3><div class="activity"><span class="time-badge" style="background:#fb718522;color:#fb7185;">D1.1</span><span>📍</span><div><div class="act-text"><a href="https://a.feizhu.com/2Buo68" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline dotted;">蜈支洲岛</a></div><div class="act-note">蜈支洲岛坐落在三亚市北部的海棠湾内，是海南岛周围为数不多的有淡水资源和丰富植被的小岛，国家AAAAA级景区蜈</div></div></div></div><div class="day-card" style="border-color:#3b82f6;"><h3>🍃 Day 2</h3><div class="activity"><span class="time-badge" style="background:#3b82f622;color:#3b82f6;">D2.1</span><span>📍</span><div><div class="act-text"><a href="https://a.feizhu.com/3BQWYI" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline dotted;">西岛</a></div><div class="act-note">西岛，全称西瑁洲岛，坐落在三亚市西南8海里的三亚湾海域，是海南第二大岛。西岛门票98元。西岛与毗邻的东岛（东</div></div></div><div class="activity"><span class="time-badge" style="background:#3b82f622;color:#3b82f6;">D2.2</span><span>📍</span><div><div class="act-text"><a href="https://a.feizhu.com/2gCDqF" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline dotted;">天涯海角游览区</a></div><div class="act-note">天涯海角位于三亚湾西端，这片海滩上耸立着许多形态各异的岩石，很多岩石上刻有古今名人留下的字。其中最有名的是分</div></div></div></div><div class="day-card" style="border-color:#10b981;"><h3>🌊 Day 3</h3><div class="activity"><span class="time-badge" style="background:#10b98122;color:#10b981;">D3.1</span><span>📍</span><div><div class="act-text"><a href="https://a.feizhu.com/4GaOLF" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline dotted;">大东海旅游区</a></div><div class="act-note">大东海三面环山，海岸线长2.9公里，一面大海，一排排翠绿椰林环抱沙滩，蓝天、碧海、青山、绿椰、白沙滩独特之美</div></div></div></div><div class="day-card" style="border-color:#9ca3af;"><h3>🧭 自由活动 / 备选</h3><div class="activity"><span class="time-badge" style="background:#6b728022;color:#6b7280;">备选</span><span>📍</span><div><div class="act-text"><a href="https://a.feizhu.com/1QFj1H" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline dotted;">亚龙湾沙滩</a></div><div class="act-note">亚龙湾气候温和、风景如画，这里不仅有蓝蓝的天空、明媚温暖的阳光、清新湿润的空气、连绵起伏的青山、千姿百态的岩</div></div></div><div class="activity"><span class="time-badge" style="background:#6b728022;color:#6b7280;">备选</span><span>📍</span><div><div class="act-text"><a href="https://a.feizhu.com/45go9f" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline dotted;">亚龙湾国家旅游度假区</a></div><div class="act-note">亚龙湾国家旅游度假区的海水蔚蓝清澈，沙质洁白如玉，年平均海水温度22-25.1°C，终年可游泳。由于这里的水</div></div></div><div class="activity"><span class="time-badge" style="background:#6b728022;color:#6b7280;">备选</span><span>📍</span><div><div class="act-text"><a href="https://a.feizhu.com/2ED3YE" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline dotted;">百福湾</a></div><div class="act-note">百福湾是三亚的旅游景点，位于海南岛最南端的三亚市亚龙湾国家旅游度假区西南部，距离三亚市区大概21公里，西部接</div></div></div><div class="activity"><span class="time-badge" style="background:#6b728022;color:#6b7280;">备选</span><span>📍</span><div><div class="act-text"><a href="https://a.feizhu.com/1dqLYp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline dotted;">三亚凤凰岛</a></div><div class="act-note">凤凰岛是在大海礁盘之中吹填出的人工岛，四面临海，由一座长394米、宽17米的跨海观光大桥与市区滨海大道光明路</div></div></div><div class="activity"><span class="time-badge" style="background:#6b728022;color:#6b7280;">备选</span><span>📍</span><div><div class="act-text"><a href="https://a.feizhu.com/2aYkH7" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline dotted;">海棠湾</a></div><div class="act-note">海棠湾少了城市的喧嚣与繁闹，多了份原生态的美丽与安宁。这里特别适合就想静静地呆在酒店度个假的人群，站在这里的</div></div></div><div class="activity"><span class="time-badge" style="background:#6b728022;color:#6b7280;">备选</span><span>📍</span><div><div class="act-text"><a href="https://a.feizhu.com/2fLYi9" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline dotted;">三亚湾</a></div><div class="act-note">三亚湾是一片绵延22公里的海滩。虽然这里的沙质没有亚龙湾好，但这一带的住宿价位要比亚龙湾便宜很多，而且这里到</div></div></div></div></div>
+<div class="section reveal">
+  <h2>📋 完整方案</h2>
+  <div class="raw"><h1>🎒 三亚 集合方案 (2026-07-04 → 2026-07-06, 2 晚 3 天)</h1>
+
+<p>_本方案由脚本一键定稿 (--final), 自动选 #1 候选+top-1 酒店_</p>
+
+<h2>✈️🚄 交通</h2>
+
+<table>
+<thead><tr><th>成员</th><th>出发地</th><th>去程</th><th>回程</th><th>联程价</th></tr>
+</thead><tbody>
+<tr><td>阿哲</td><td>北京</td><td>✈️ CA1353 14:15→18:10</td><td>✈️ CZ6713 20:05→00:05</td><td>¥1400</td></tr>
+<tr><td>阿琳</td><td>武汉</td><td>✈️ 3U3232 12:25→14:50</td><td>✈️ 3U3231 08:35→10:55</td><td>¥1530</td></tr>
+</tbody></table>
+
+<p><strong>交通合计 (往返): ¥2930</strong></p>
+
+<h2>🏨 酒店</h2>
+
+<ul>
+<li><strong>三亚融悦庭酒店（三亚动车站店）</strong> (高档型)</li>
+<li>单价: ¥296/晚 · 位置: 近三亚站</li>
+<li><a href="https://a.feizhu.com/2Pn5Qj" target="_blank" rel="noopener" class="feizhu-link" onclick="event.preventDefault();window.open('https://a.feizhu.com/2Pn5Qj','_blank');return false;">在飞猪查看 →</a></li>
+<li>🎯 锚定区域: 三亚湾</li>
+</ul>
+
+<p><strong>酒店合计: ¥296/晚 × 2 晚 × 1 间 = ¥592</strong></p>
+
+
+<h2>💰 实查项合计（仅交通 + 酒店, 未含餐饮/项目/打车等）</h2>
+
+<table>
+<thead><tr><th>项目</th><th>金额</th></tr>
+</thead><tbody>
+<tr><td>交通 (往返)</td><td>¥2930</td></tr>
+<tr><td>酒店 (2 晚 × 1 间)</td><td>¥592</td></tr>
+<tr><td><strong>实查合计</strong></td><td><strong>¥3522</strong></td></tr>
+<tr><td><strong>实查人均</strong></td><td><strong>¥1761</strong></td></tr>
+</tbody></table>
+
+<blockquote>
+<p>📌 <strong>不含</strong>: 餐饮 / 当地项目（景点票/SPA/包船等）/ 市内交通。</p>
+<p>这些项依用户实际选择浮动很大（如餐饮 ¥50–500/天, 景点 ¥0–2000/人），</p>
+<p>脚本不做估算，请由用户/调用方按实际预算补充。</p>
+</blockquote>
+
+<blockquote>
+<p>不满意可加 hints 重跑 (如 --hotel-area / --max-hotel-price /</p>
+<p>--member-mode &lt;name&gt;:train / --rooms N / 改 --theme)</p>
+</blockquote></div>
+</div>
+</div>
+<footer class="reveal">
+  方案 ID: trip-0484 v1 ·
+  生成于 2026-06-16T20:36:23<br>
+  📂 仅本地, 不上传任何外部. 想加入: 提供 "姓名,出发城市" 给发起人, 几分钟出新版.
+</footer>
+<script>
+(function() {
+  // 进入视窗 → 播入场; 离开 → 复位, 下次进入重播 (随滚动反复触发, 不再只一次)
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      const el = e.target;
+      if (e.isIntersecting) {
+        el.classList.add('visible');
+        // 完整方案: 内部每个块 (标题/表格/段落/列表) 错峰滑入
+        if (el.classList.contains('raw')) {
+          el.querySelectorAll(':scope > *').forEach((ch, i) => {
+            ch.classList.add('timeline-item');
+            setTimeout(() => ch.classList.add('visible'), 80 + i * 70);
+          });
+        }
+      } else {
+        el.classList.remove('visible');
+        if (el.classList.contains('raw')) {
+          el.querySelectorAll(':scope > *').forEach(ch => {
+            ch.classList.remove('timeline-item', 'visible');
+          });
+        }
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // 数字滚动 (counter)
+  const counterObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const end = parseInt(el.dataset.counter || '0', 10);
+      const duration = 1400, start = performance.now();
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = '¥' + Math.round(end * eased).toLocaleString();
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      counterObs.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.stat-grand[data-counter]').forEach(el =>
+    counterObs.observe(el)
+  );
+
+  // leaflet polyline 描边动画
+  //   - 只对实线触发 (有 dashArray 的虚线保留, 不动画)
+  //   - 加 dataset 防止重复处理
+  function animatePolylines() {
+    document.querySelectorAll('.leaflet-overlay-pane path').forEach(p => {
+      try {
+        if (p.dataset.animated) return;
+        // 已有 dashArray (虚线) 跳过, 保留原虚线效果
+        const existDash = p.getAttribute('stroke-dasharray');
+        if (existDash && existDash !== 'none' && existDash.trim() !== '') return;
+        const len = p.getTotalLength();
+        if (!len) return;
+        p.style.strokeDasharray = len + ' ' + len;
+        p.style.strokeDashoffset = len;
+        p.dataset.animated = '1';
+        requestAnimationFrame(() => { p.style.strokeDashoffset = '0'; });
+      } catch(e) {}
+    });
+  }
+  // leaflet 异步加载, 多次重试
+  setTimeout(animatePolylines, 500);
+  setTimeout(animatePolylines, 1500);
+  setTimeout(animatePolylines, 3000);
+
+  // ===== 随动作而动: 滚动视差 + 鼠标视差 (v0.21) =====
+  const _reduce = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!_reduce) {
+    const fxLayer = document.querySelector('.fx-layer');
+    const hero = document.querySelector('.hero');
+    const heroH1 = hero ? hero.querySelector('h1') : null;
+    let sy = window.scrollY || 0, mx = 0, my = 0, raf = 0;
+    function apply() {
+      raf = 0;
+      // 粒子层: 随滚动反向漂 + 随鼠标偏移 (视差纵深)
+      if (fxLayer) fxLayer.style.transform =
+        'translate3d(' + (mx * 16) + 'px,' + (sy * -0.10 + my * 16) + 'px,0)';
+      // hero: 随滚动慢移 (parallax), 标题随鼠标轻微跟随
+      if (hero) hero.style.transform = 'translateY(' + (sy * 0.16) + 'px)';
+      if (heroH1) heroH1.style.transform =
+        'translate(' + (mx * 9) + 'px,' + (my * 7) + 'px)';
+    }
+    function schedule() { if (!raf) raf = requestAnimationFrame(apply); }
+    window.addEventListener('scroll', () => {
+      sy = window.scrollY || 0; schedule();
+    }, { passive: true });
+    window.addEventListener('mousemove', (e) => {
+      mx = (e.clientX / window.innerWidth - 0.5) * 2;
+      my = (e.clientY / window.innerHeight - 0.5) * 2;
+      schedule();
+    }, { passive: true });
+    // 卡片随鼠标 3D 微倾 (hover 时跟随指针)
+    document.querySelectorAll('.info-card, .carousel-slide').forEach(card => {
+      // 入场动画结束后清除, 释放 transform 给交互微倾接管
+      card.addEventListener('animationend', () => {
+        card.style.animation = 'none';
+      }, { once: true });
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transition = 'transform .06s';
+        card.style.transform =
+          'perspective(600px) rotateX(' + (-py * 7) + 'deg) rotateY(' +
+          (px * 7) + 'deg) translateY(-4px)';
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transition = 'transform .35s cubic-bezier(.2,.86,.25,1)';
+        card.style.transform = '';
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
