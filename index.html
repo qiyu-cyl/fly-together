@@ -14,6 +14,8 @@
       --line: rgba(20, 32, 45, .14);
       --coral: #f25555;
       --teal: #178f91;
+      --gold: #ffd166;
+      --sea: #0d6f86;
     }
 
     * { box-sizing: border-box; }
@@ -38,6 +40,20 @@
       background:
         linear-gradient(90deg, rgba(7, 20, 32, .78), rgba(7, 20, 32, .36)),
         url("https://img.alicdn.com/imgextra/i1/6000000000885/O1CN015xkxMl1IPNS7qaWYx_!!6000000000885-0-fliggyimage.jpg") center / cover;
+      isolation: isolate;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        linear-gradient(115deg, transparent 0 40%, rgba(255, 255, 255, .14) 46%, transparent 53%),
+        linear-gradient(180deg, rgba(13, 111, 134, .18), transparent 42%);
+      mix-blend-mode: screen;
+      transform: translateX(-18%);
+      animation: light-sweep 9s ease-in-out infinite;
     }
 
     .hero::after {
@@ -66,11 +82,17 @@
       border: 1px solid rgba(255, 255, 255, .34);
       border-radius: 999px;
       background: rgba(255, 255, 255, .12);
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .topbar a:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, .2);
     }
 
     .hero-inner {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       width: min(1080px, calc(100% - 36px));
       margin: 0 auto;
       padding: 112px 0 88px;
@@ -91,8 +113,9 @@
       margin: 18px 0 0;
       font-size: clamp(42px, 7vw, 84px);
       line-height: .98;
-      letter-spacing: -0.03em;
+      letter-spacing: 0;
       text-wrap: balance;
+      text-shadow: 0 10px 34px rgba(0, 0, 0, .24);
     }
 
     .lead {
@@ -119,17 +142,121 @@
       border-radius: 999px;
       text-decoration: none;
       font-weight: 750;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
     }
 
     .button.primary {
+      position: relative;
+      overflow: hidden;
       background: #fff;
       color: var(--ink);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, .14);
+    }
+
+    .button.primary::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 0 36%, rgba(255, 209, 102, .34) 48%, transparent 60%);
+      transform: translateX(-120%);
+      transition: transform .55s ease;
     }
 
     .button.secondary {
       color: #fff;
       border: 1px solid rgba(255, 255, 255, .42);
       background: rgba(255, 255, 255, .08);
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+    }
+
+    .button.primary:hover::after {
+      transform: translateX(120%);
+    }
+
+    .route-panel {
+      width: min(560px, 100%);
+      margin-top: 34px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, .24);
+      border-radius: 8px;
+      background: rgba(7, 20, 32, .34);
+    }
+
+    .route-cities {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 10px;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .route-cities span,
+    .route-cities strong {
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .14);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .route-cities strong {
+      background: var(--gold);
+      color: #16202b;
+    }
+
+    .route-track {
+      position: relative;
+      height: 32px;
+      margin: 6px 4px 0;
+      border-bottom: 2px dashed rgba(255, 255, 255, .42);
+    }
+
+    .route-track::before,
+    .route-track::after {
+      content: "";
+      position: absolute;
+      top: 25px;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #fff;
+    }
+
+    .route-track::before { left: 20%; }
+    .route-track::after { right: 8%; background: var(--gold); }
+
+    .route-flight {
+      position: absolute;
+      top: 14px;
+      left: 18%;
+      width: 44px;
+      height: 14px;
+      border-top: 2px solid #fff;
+      transform: rotate(-8deg);
+      animation: route-flight 4.6s ease-in-out infinite;
+    }
+
+    .route-flight::before {
+      content: "";
+      position: absolute;
+      right: -2px;
+      top: -5px;
+      width: 10px;
+      height: 10px;
+      border-top: 2px solid #fff;
+      border-right: 2px solid #fff;
+      transform: rotate(45deg);
+    }
+
+    .route-meta {
+      margin-top: 10px;
+      color: rgba(255, 255, 255, .78);
+      font-size: 13px;
     }
 
     main {
@@ -143,17 +270,18 @@
       grid-template-columns: 1.05fr .95fr;
       gap: 16px;
       transform: translateY(-34px);
+      animation: rise-in .7s ease both;
     }
 
     .card {
-      border: 1px solid var(--line);
-      border-radius: 10px;
+      border-radius: 8px;
       background: var(--surface);
       overflow: hidden;
-      box-shadow: 0 10px 28px rgba(20, 32, 45, .08);
+      box-shadow: 0 8px 14px rgba(20, 32, 45, .08);
     }
 
     .demo-image {
+      position: relative;
       min-height: 310px;
       display: grid;
       align-content: end;
@@ -162,17 +290,34 @@
         linear-gradient(180deg, rgba(7, 20, 32, .08), rgba(7, 20, 32, .78)),
         url("https://img.alicdn.com/tfscom/TB1lyRxfZbI8KJjy1zdSuve1VXa") center / cover;
       text-decoration: none;
+      transition: transform .22s ease, filter .22s ease;
+    }
+
+    .demo-image::before {
+      content: "";
+      position: absolute;
+      inset: 16px;
+      border: 1px solid rgba(255, 255, 255, .34);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .demo-image:hover {
+      transform: translateY(-3px);
+      filter: saturate(1.08);
     }
 
     .demo-image h2 {
+      position: relative;
       margin: 0;
       padding: 24px 24px 0;
       font-size: clamp(26px, 3.4vw, 42px);
       line-height: 1.08;
-      letter-spacing: -0.02em;
+      letter-spacing: 0;
     }
 
     .demo-image p {
+      position: relative;
       margin: 8px 0 0;
       padding: 0 24px 24px;
       color: rgba(255, 255, 255, .88);
@@ -189,12 +334,14 @@
       min-height: 112px;
       padding: 20px;
       background: var(--surface);
+      transition: background .2s ease;
     }
 
     .fact strong {
       display: block;
       font-size: 28px;
       line-height: 1;
+      color: var(--sea);
     }
 
     .fact span {
@@ -202,6 +349,10 @@
       margin-top: 8px;
       color: var(--muted);
       font-size: 14px;
+    }
+
+    .fact:hover {
+      background: #f9fcfb;
     }
 
     .brief {
@@ -214,8 +365,9 @@
     .brief-item {
       padding: 20px;
       border: 1px solid var(--line);
-      border-radius: 10px;
+      border-radius: 8px;
       background: var(--surface);
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
     }
 
     .brief-item b {
@@ -228,6 +380,12 @@
       margin: 8px 0 0;
       color: var(--muted);
       font-size: 15px;
+    }
+
+    .brief-item:hover {
+      transform: translateY(-3px);
+      border-color: rgba(23, 143, 145, .4);
+      background: #fbfefd;
     }
 
     footer {
@@ -250,6 +408,10 @@
 
       .hero-inner {
         padding: 98px 0 78px;
+      }
+
+      .route-panel {
+        margin-top: 26px;
       }
 
       h1 {
@@ -275,13 +437,46 @@
         display: none;
       }
 
+      .route-cities {
+        grid-template-columns: 1fr;
+      }
+
+      .route-track {
+        display: none;
+      }
+
       .facts {
         grid-template-columns: 1fr;
       }
     }
 
+    @keyframes light-sweep {
+      0%, 28% { transform: translateX(-22%); opacity: .28; }
+      55% { transform: translateX(34%); opacity: .45; }
+      100% { transform: translateX(52%); opacity: .18; }
+    }
+
+    @keyframes route-flight {
+      0% { left: 18%; opacity: 0; }
+      12% { opacity: 1; }
+      82% { opacity: 1; }
+      100% { left: 82%; opacity: 0; }
+    }
+
+    @keyframes rise-in {
+      from { opacity: 0; transform: translateY(-18px); }
+      to { opacity: 1; transform: translateY(-34px); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      * { scroll-behavior: auto !important; }
+      *,
+      *::before,
+      *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .001ms !important;
+      }
     }
   </style>
 </head>
@@ -298,6 +493,17 @@
       <div class="actions">
         <a class="button primary" href="trips/trip-0484/">查看三亚方案</a>
         <a class="button secondary" href="trips/demo/">另一个示例</a>
+      </div>
+      <div class="route-panel" aria-hidden="true">
+        <div class="route-cities">
+          <span>北京出发</span>
+          <span>武汉出发</span>
+          <strong>三亚集合</strong>
+        </div>
+        <div class="route-track">
+          <span class="route-flight"></span>
+        </div>
+        <div class="route-meta">周五晚抵达 · 2 晚 3 天 · 人均 ¥1,761</div>
       </div>
     </div>
   </header>
