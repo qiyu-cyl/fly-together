@@ -1,5 +1,21 @@
 [
   {
+    "id": "chengdu-team-20261112",
+    "title": "成都 20 人团建方案",
+    "destination": "成都",
+    "from": ["北京", "杭州"],
+    "people": 20,
+    "days": 4,
+    "nights": 3,
+    "budgetTotal": 99040,
+    "budgetPerPerson": 4952,
+    "dateRange": "2026-11-12 至 2026-11-15",
+    "generatedAt": "2026-07-08T20:37:00+08:00",
+    "cover": "https://img.alicdn.com/imgextra/i2/6000000003535/O1CN01KdjZll1bz4uEv0SPh_!!6000000003535-0-fliggyimage.jpg",
+    "summary": "北京 + 杭州出发，20 人 3 晚 4 天成都团建集合行程。",
+    "url": "trips/chengdu-team-20261112/"
+  },
+  {
     "id": "trip-0484",
     "title": "三亚 2 人集合方案",
     "destination": "三亚",
