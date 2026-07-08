@@ -176,6 +176,10 @@
       transform: translateX(120%);
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     .route-panel {
       width: min(560px, 100%);
       margin-top: 34px;
@@ -359,7 +363,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
-      margin-top: -10px;
+      margin-top: 34px;
     }
 
     .brief-item {
@@ -386,6 +390,157 @@
       transform: translateY(-3px);
       border-color: rgba(23, 143, 145, .4);
       background: #fbfefd;
+    }
+
+    .gallery {
+      margin-top: -10px;
+      scroll-margin-top: 24px;
+    }
+
+    .gallery-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .gallery-head h2 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.05;
+      letter-spacing: 0;
+      text-wrap: balance;
+    }
+
+    .gallery-head p {
+      max-width: 460px;
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      text-wrap: pretty;
+    }
+
+    .gallery-count {
+      flex: 0 0 auto;
+      color: var(--sea);
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .trip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .trip-card {
+      display: grid;
+      grid-template-rows: 190px 1fr;
+      min-height: 390px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+      text-decoration: none;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+
+    .trip-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(23, 143, 145, .42);
+      background: #fbfefd;
+    }
+
+    .trip-cover {
+      position: relative;
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      background: #dce8e8;
+    }
+
+    .trip-cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(7, 20, 32, 0), rgba(7, 20, 32, .46));
+    }
+
+    .trip-cover img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transition: transform .28s ease, filter .28s ease;
+    }
+
+    .trip-card:hover .trip-cover img {
+      transform: scale(1.04);
+      filter: saturate(1.08);
+    }
+
+    .trip-date {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 1;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .92);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .trip-body {
+      display: grid;
+      align-content: start;
+      gap: 12px;
+      padding: 18px;
+    }
+
+    .trip-route {
+      color: var(--sea);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .trip-card h3 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.16;
+      text-wrap: balance;
+    }
+
+    .trip-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .trip-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .trip-meta span {
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #eef7f5;
+      color: #254b4f;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .trip-cta {
+      margin-top: 4px;
+      color: var(--coral);
+      font-size: 14px;
+      font-weight: 750;
     }
 
     footer {
@@ -423,6 +578,15 @@
         grid-template-columns: 1fr;
       }
 
+      .gallery-head {
+        display: block;
+      }
+
+      .gallery-count {
+        display: inline-flex;
+        margin-top: 10px;
+      }
+
       .facts {
         grid-template-columns: 1fr 1fr;
       }
@@ -447,6 +611,10 @@
 
       .facts {
         grid-template-columns: 1fr;
+      }
+
+      .trip-card {
+        grid-template-rows: 168px 1fr;
       }
     }
 
@@ -484,7 +652,7 @@
   <header class="hero">
     <div class="topbar">
       <div>fly-together</div>
-      <a href="trips/trip-0484/">打开 demo</a>
+      <a href="#trips">最新案例</a>
     </div>
     <div class="hero-inner">
       <div class="label">公开行程 demo</div>
@@ -492,7 +660,7 @@
       <p class="lead">从不同城市出发的人，一句话生成交通、酒店、地图和预算都齐全的集合旅行页面。</p>
       <div class="actions">
         <a class="button primary" href="trips/trip-0484/">查看三亚方案</a>
-        <a class="button secondary" href="trips/demo/">另一个示例</a>
+        <a class="button secondary" href="#trips">查看最新案例</a>
       </div>
       <div class="route-panel" aria-hidden="true">
         <div class="route-cities">
@@ -534,6 +702,35 @@
       </div>
     </section>
 
+    <section class="gallery" id="trips" aria-label="最新生成案例">
+      <div class="gallery-head">
+        <div>
+          <h2>最新生成</h2>
+          <p>新实例追加到清单后会自动按生成时间排序，首页只展示最近的几个。</p>
+        </div>
+        <div class="gallery-count" data-trip-count>最新 1 个</div>
+      </div>
+      <div class="trip-grid" data-trip-grid aria-live="polite">
+        <a class="trip-card" href="trips/trip-0484/">
+          <span class="trip-cover">
+            <img src="https://img.alicdn.com/imgextra/i1/6000000000885/O1CN015xkxMl1IPNS7qaWYx_!!6000000000885-0-fliggyimage.jpg" alt="" loading="lazy">
+            <span class="trip-date">2026-06-16</span>
+          </span>
+          <span class="trip-body">
+            <span class="trip-route">北京 + 武汉 → 三亚</span>
+            <h3>三亚 2 人集合方案</h3>
+            <p>北京 + 武汉出发，2 晚 3 天海岛集合行程。</p>
+            <span class="trip-meta">
+              <span>2 人</span>
+              <span>2 晚 3 天</span>
+              <span>人均 ¥1,761</span>
+            </span>
+            <span class="trip-cta">查看方案</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
     <section class="brief" aria-label="核心能力">
       <div class="brief-item">
         <b>实查价格</b>
@@ -553,5 +750,76 @@
   <footer>
     fly-together · 公开行程画廊
   </footer>
+  <script>
+    (function () {
+      const grid = document.querySelector("[data-trip-grid]");
+      const count = document.querySelector("[data-trip-count]");
+      const maxCards = 4;
+      const entities = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;"
+      };
+      const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => entities[char]);
+      const formatMoney = (value) => Number(value || 0).toLocaleString("zh-CN");
+      const formatDate = (value) => {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "";
+        return new Intl.DateTimeFormat("zh-CN", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).format(date).replace(/\//g, "-");
+      };
+      const renderCard = (trip) => {
+        const from = Array.isArray(trip.from) ? trip.from.join(" + ") : trip.from;
+        const nights = trip.nights ? `${trip.nights} 晚 ` : "";
+        const dateText = formatDate(trip.generatedAt);
+        return `
+          <a class="trip-card" href="${escapeHtml(trip.url)}">
+            <span class="trip-cover">
+              <img src="${escapeHtml(trip.cover)}" alt="" loading="lazy">
+              <span class="trip-date">${escapeHtml(dateText)}</span>
+            </span>
+            <span class="trip-body">
+              <span class="trip-route">${escapeHtml(from)} → ${escapeHtml(trip.destination)}</span>
+              <h3>${escapeHtml(trip.title)}</h3>
+              <p>${escapeHtml(trip.summary)}</p>
+              <span class="trip-meta">
+                <span>${escapeHtml(trip.people)} 人</span>
+                <span>${escapeHtml(nights)}${escapeHtml(trip.days)} 天</span>
+                <span>人均 ¥${escapeHtml(formatMoney(trip.budgetPerPerson))}</span>
+              </span>
+              <span class="trip-cta">查看方案</span>
+            </span>
+          </a>
+        `;
+      };
+
+      if (!grid || !count) return;
+
+      fetch("trips/trips.json", { cache: "no-store" })
+        .then((response) => {
+          if (!response.ok) throw new Error("Failed to load trips");
+          return response.json();
+        })
+        .then((trips) => {
+          const latest = trips
+            .filter((trip) => trip && trip.url && trip.generatedAt)
+            .sort((a, b) => new Date(b.generatedAt) - new Date(a.generatedAt))
+            .slice(0, maxCards);
+
+          if (!latest.length) return;
+
+          grid.innerHTML = latest.map(renderCard).join("");
+          count.textContent = `最新 ${latest.length} 个`;
+        })
+        .catch(() => {
+          count.textContent = "最新 1 个";
+        });
+    }());
+  </script>
 </body>
 </html>

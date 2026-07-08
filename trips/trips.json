@@ -1,0 +1,18 @@
+[
+  {
+    "id": "trip-0484",
+    "title": "三亚 2 人集合方案",
+    "destination": "三亚",
+    "from": ["北京", "武汉"],
+    "people": 2,
+    "days": 3,
+    "nights": 2,
+    "budgetTotal": 3522,
+    "budgetPerPerson": 1761,
+    "dateRange": "2026-07-04 至 2026-07-06",
+    "generatedAt": "2026-06-16T20:36:23+08:00",
+    "cover": "https://img.alicdn.com/imgextra/i1/6000000000885/O1CN015xkxMl1IPNS7qaWYx_!!6000000000885-0-fliggyimage.jpg",
+    "summary": "北京 + 武汉出发，2 晚 3 天海岛集合行程。",
+    "url": "trips/trip-0484/"
+  }
+]
