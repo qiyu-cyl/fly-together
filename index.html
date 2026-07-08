@@ -1,7 +1,351 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
-<title>fly-together · 行程画廊</title></head>
-<body style="font-family:-apple-system,PingFang SC,sans-serif;max-width:680px;margin:60px auto;padding:0 16px">
-<h1>✈️ fly-together · 行程画廊</h1>
-<p>flyai-group-trip 的 GitHub Pages 分享通道（外部用户）。</p>
-<ul><li><a href="trips/demo/">三亚双人 demo 行程 →</a></li></ul>
-</body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="fly-together 公开行程 demo：多人异地集合旅行方案。">
+  <title>fly-together · 多人异地集合旅行</title>
+  <style>
+    :root {
+      --ink: #14202d;
+      --muted: #5a6878;
+      --paper: #f5faf7;
+      --surface: #ffffff;
+      --line: rgba(20, 32, 45, .14);
+      --coral: #f25555;
+      --teal: #178f91;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.6;
+    }
+
+    a { color: inherit; }
+
+    .hero {
+      min-height: 78vh;
+      display: grid;
+      align-items: end;
+      position: relative;
+      overflow: hidden;
+      color: #fff;
+      background:
+        linear-gradient(90deg, rgba(7, 20, 32, .78), rgba(7, 20, 32, .36)),
+        url("https://img.alicdn.com/imgextra/i1/6000000000885/O1CN015xkxMl1IPNS7qaWYx_!!6000000000885-0-fliggyimage.jpg") center / cover;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 26%;
+      background: linear-gradient(180deg, rgba(245, 250, 247, 0), var(--paper));
+    }
+
+    .topbar {
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px clamp(18px, 5vw, 64px);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .topbar a {
+      text-decoration: none;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, .34);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .12);
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      width: min(1080px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 112px 0 88px;
+    }
+
+    .label {
+      display: inline-flex;
+      padding: 7px 11px;
+      border: 1px solid rgba(255, 255, 255, .28);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .12);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h1 {
+      max-width: 780px;
+      margin: 18px 0 0;
+      font-size: clamp(42px, 7vw, 84px);
+      line-height: .98;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+    }
+
+    .lead {
+      max-width: 620px;
+      margin: 20px 0 0;
+      color: rgba(255, 255, 255, .9);
+      font-size: clamp(17px, 2vw, 21px);
+      text-wrap: pretty;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 750;
+    }
+
+    .button.primary {
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .button.secondary {
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, .42);
+      background: rgba(255, 255, 255, .08);
+    }
+
+    main {
+      width: min(1080px, calc(100% - 36px));
+      margin: 0 auto;
+      padding-bottom: 46px;
+    }
+
+    .demo {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 16px;
+      transform: translateY(-34px);
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(20, 32, 45, .08);
+    }
+
+    .demo-image {
+      min-height: 310px;
+      display: grid;
+      align-content: end;
+      color: #fff;
+      background:
+        linear-gradient(180deg, rgba(7, 20, 32, .08), rgba(7, 20, 32, .78)),
+        url("https://img.alicdn.com/tfscom/TB1lyRxfZbI8KJjy1zdSuve1VXa") center / cover;
+      text-decoration: none;
+    }
+
+    .demo-image h2 {
+      margin: 0;
+      padding: 24px 24px 0;
+      font-size: clamp(26px, 3.4vw, 42px);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+
+    .demo-image p {
+      margin: 8px 0 0;
+      padding: 0 24px 24px;
+      color: rgba(255, 255, 255, .88);
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--line);
+    }
+
+    .fact {
+      min-height: 112px;
+      padding: 20px;
+      background: var(--surface);
+    }
+
+    .fact strong {
+      display: block;
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .fact span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .brief {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: -10px;
+    }
+
+    .brief-item {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .brief-item b {
+      display: block;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .brief-item p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    footer {
+      width: min(1080px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 24px 0 38px;
+      color: var(--muted);
+      font-size: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 760px) {
+      .hero {
+        min-height: 680px;
+      }
+
+      .topbar {
+        padding: 16px 18px;
+      }
+
+      .hero-inner {
+        padding: 98px 0 78px;
+      }
+
+      h1 {
+        font-size: clamp(40px, 13vw, 58px);
+      }
+
+      .demo,
+      .brief {
+        grid-template-columns: 1fr;
+      }
+
+      .facts {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .demo-image {
+        min-height: 340px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .topbar a {
+        display: none;
+      }
+
+      .facts {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="topbar">
+      <div>fly-together</div>
+      <a href="trips/trip-0484/">打开 demo</a>
+    </div>
+    <div class="hero-inner">
+      <div class="label">公开行程 demo</div>
+      <h1>多人异地，一起出发</h1>
+      <p class="lead">从不同城市出发的人，一句话生成交通、酒店、地图和预算都齐全的集合旅行页面。</p>
+      <div class="actions">
+        <a class="button primary" href="trips/trip-0484/">查看三亚方案</a>
+        <a class="button secondary" href="trips/demo/">另一个示例</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="demo" aria-label="公开示例">
+      <a class="card demo-image" href="trips/trip-0484/">
+        <h2>三亚 2 人集合方案</h2>
+        <p>北京 + 武汉出发，2 晚 3 天海岛行程。</p>
+      </a>
+      <div class="card facts">
+        <div class="fact">
+          <strong>2 人</strong>
+          <span>北京 + 武汉</span>
+        </div>
+        <div class="fact">
+          <strong>¥3,522</strong>
+          <span>交通 + 酒店实查</span>
+        </div>
+        <div class="fact">
+          <strong>3 天</strong>
+          <span>周末海岛方案</span>
+        </div>
+        <div class="fact">
+          <strong>1 页</strong>
+          <span>可直接分享</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="brief" aria-label="核心能力">
+      <div class="brief-item">
+        <b>实查价格</b>
+        <p>机票、酒店、景点来自查询结果，不编预算。</p>
+      </div>
+      <div class="brief-item">
+        <b>抵达对齐</b>
+        <p>比较不同出发地的班次，让大家更容易一起集合。</p>
+      </div>
+      <div class="brief-item">
+        <b>一页分享</b>
+        <p>地图、图卡、每日安排和费用拆分放在同一个页面。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    fly-together · 公开行程画廊
+  </footer>
+</body>
+</html>
